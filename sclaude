@@ -45,7 +45,9 @@ main() {
 
     name="claude-$(basename "$PWD")"
     # `--kit` is rejected on an existing sandbox, so kits go on the create path only.
-    if ! sandbox_exists "$name"; then
+    if sandbox_exists "$name"; then
+        step "using $WHITE$name$GREY"
+    else
         step "creating $WHITE$name$GREY"
         set -- "${KITS[@]}" "$@"
     fi
