@@ -6,7 +6,7 @@ Date: 2026-09-26. Based on msb docs and source only (`main` at 708a8ee, release 
 ## Verdict
 
 msb can carry the same setup, and it fixes the current blocker: sbx ≥ 0.43 strips the OAuth header
-on `api.anthropic.com` (see `known-issues.md`), while msb documents placeholder substitution for any
+on `api.anthropic.com` ([docker/sbx-releases#601](https://github.com/docker/sbx-releases/issues/601)), while msb documents placeholder substitution for any
 host you allow. The cost is real: no kits, no clipboard image paste, no ready-made `claude` image,
 and a beta tool.
 
