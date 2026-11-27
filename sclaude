@@ -33,11 +33,8 @@ step() { log "$CYAN" '→' "$*"; }
 ok() { log "$GREEN" '✓' "$*"; }
 die() { log "$RED" '✗' "$*"; exit 1; }
 
-# `sbx ls --json` was an object with a `sandboxes` array before it became a bare array.
 sandbox_exists() {
-    sbx ls --json 2>/dev/null |
-        jq -e --arg n "$1" 'any((if type == "array" then . else .sandboxes // [] end)[]; .name == $n)' \
-            >/dev/null
+    sbx ls --json 2>/dev/null | jq -e --arg n "$1" 'any(.[]; .name == $n)' >/dev/null
 }
 
 main() {
