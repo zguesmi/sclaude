@@ -63,7 +63,7 @@ existing_accounts() {
         for account in "${ACCOUNTS[@]}"; do
             if [ "$name" = "claude-$dir-$account" ]; then out="$out$account "; fi
         done
-    done < <(sbx ls --json 2>/dev/null | jq -r '(.sandboxes // [])[].name')
+    done < <(sbx ls --json 2>/dev/null | jq -r '(if type == "array" then . else .sandboxes // [] end)[].name')
     printf '%s' "$out"
 }
 

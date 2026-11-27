@@ -1,0 +1,28 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+kind: mixin
+displayName: Claude Code statusline
+description: Adds a Claude Code statusline showing the sbx sandbox name, cwd, git branch, model, context %, rate limit and session cost.
+
+# The claude workload's install hook writes ~/.claude/settings.json from scratch; requiring
+# claude orders its hooks before this kit's merge.
+requires: ["claude"]
+
+capabilities:
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        - description: |
+            Set the statusLine key in ~/.claude/settings.json to the shipped script using
+            jq merge, so all other keys are preserved. Any existing statusLine is overridden,
+            the claude workload's desktop-app status hook included.
+          command: |
+            set -e
+            mkdir -p /home/agent/.claude
+            f=/home/agent/.claude/settings.json
+            [ -f "$f" ] || echo '{}' > "$f"
+            # Temp file in the same dir as $f so the mv is an atomic rename.
+            tmp=$(mktemp -p /home/agent/.claude)
+            jq '.statusLine = {type: "command", command: "/bin/bash /usr/share/statusline-kit/statusline.sh"}' "$f" > "$tmp"
+            mv "$tmp" "$f"
+          user: "1000"

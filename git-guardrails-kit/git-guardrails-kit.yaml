@@ -1,0 +1,40 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+kind: mixin
+displayName: Destructive git guardrails
+description: Registers a Claude Code PreToolUse hook that blocks destructive git commands (force push, reset --hard, clean -f, branch -D, reflog expire, ...) inside the sandbox.
+
+# The claude workload's install hook writes ~/.claude/settings.json from scratch; requiring
+# claude orders its hooks before this kit's merge.
+requires: ["claude"]
+
+capabilities:
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        - description: |
+            Register the shipped git-guardrails.sh as a PreToolUse hook for Bash in
+            ~/.claude/settings.json via a jq merge, so every other key (and every other hook)
+            is preserved. Any earlier entry pointing at the same script is dropped first, so
+            re-applying the kit does not stack duplicates.
+          command: |
+            set -e
+            mkdir -p /home/agent/.claude
+            f=/home/agent/.claude/settings.json
+            [ -f "$f" ] || echo '{}' > "$f"
+            path=/usr/share/git-guardrails-kit/git-guardrails.sh
+            cmd="/bin/bash $path"
+            # Dedup matches on the script path, not on the whole command string.
+            # Temp file in the same dir as $f so the mv is an atomic rename.
+            tmp=$(mktemp -p /home/agent/.claude)
+            jq --arg path "$path" --arg cmd "$cmd" '
+              .hooks //= {}
+              | .hooks.PreToolUse = (
+                  ((.hooks.PreToolUse // [])
+                    | map(select(((.hooks // []) | map(.command // "")
+                        | map(select(contains($path))) | length) == 0)))
+                  + [{matcher: "Bash", hooks: [{type: "command", command: $cmd}]}]
+                )
+            ' "$f" > "$tmp"
+            mv "$tmp" "$f"
+          user: "1000"

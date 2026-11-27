@@ -1,0 +1,114 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+kind: mixin
+displayName: Claude settings and skill plugins
+description: |
+    Sets the sandbox's Claude Code settings and installs global plugins (superpowers, caveman, mattpocock-skills)
+        - Session recap: off
+        - TUI: default
+        - Default model: Opus
+        - Output style: Concise
+        - Co-authored-by trailer: off
+        - Global ~/.claude/CLAUDE.md guidance
+
+# The claude workload's install hook writes ~/.claude/settings.json from scratch; requiring
+# claude orders its hooks before this kit's merge.
+requires: ["claude"]
+
+capabilities:
+  # Plugin installs clone marketplaces from GitHub; open only while install hooks run.
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      install:
+        allow:
+          - github.com
+          - api.github.com
+          - codeload.github.com
+          - raw.githubusercontent.com
+          - objects.githubusercontent.com
+
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        - description: Set config in ~/.claude/settings.json via a jq merge.
+          command: |
+            set -e
+            f=/home/agent/.claude/settings.json
+            [ -f "$f" ] || echo '{}' > "$f"
+            # Temp file in the same dir as $f so the mv is an atomic rename.
+            tmp=$(mktemp -p /home/agent/.claude)
+            jq '.awaySummaryEnabled = false | .tui = "default" | .model = "opus"
+                | .outputStyle = "Concise" | .includeCoAuthoredBy = false' "$f" > "$tmp"
+            mv "$tmp" "$f"
+          user: "1000"
+        - description: |
+            Install the global skill plugins if not already present.
+            Re-applying the kit is a no-op.
+            Each install is best-effort, the sandbox is created in all cases.
+          # Hook env is deny-by-default: git and claude fetch through the sandbox proxy.
+          env: [HTTP_PROXY, HTTPS_PROXY, NO_PROXY]
+          command: |
+            set -e
+            export PATH="$HOME/.local/bin:$HOME/.claude/local:$PATH"
+
+            MARKETPLACES="anthropics/claude-plugins-official juliusbrussee/caveman"
+            PLUGINS="superpowers@claude-plugins-official
+                     mattpocock-skills@claude-plugins-official
+                     caveman@caveman"
+
+            known=$(claude plugin marketplace list --json 2>/dev/null || echo '[]')
+            for repo in $MARKETPLACES; do
+                if printf '%s' "$known" |
+                    jq -e --arg r "$repo" 'any(.[]; .repo == $r)' >/dev/null; then
+                    echo "✓ $repo: already known"
+                elif claude plugin marketplace add "$repo" >/dev/null; then
+                    echo "✓ $repo: added"
+                else
+                    echo "✗ $repo: add failed" >&2
+                fi
+            done
+
+            installed=$(claude plugin list --json 2>/dev/null || echo '[]')
+            for id in $PLUGINS; do
+                if printf '%s' "$installed" |
+                    jq -e --arg id "$id" 'any(.[]; .id == $id)' >/dev/null; then
+                    echo "✓ $id: already installed"
+                elif claude plugin install "$id" --scope user >/dev/null; then
+                    echo "✓ $id: installed"
+                else
+                    echo "✗ $id: install failed" >&2
+                fi
+            done
+          user: "1000"
+
+  # Global guidance, merged into the claude workload's ~/.claude/CLAUDE.md. The runtime
+  # accepts one context version; declare both, as the published kits do.
+  - type: com.docker.sandbox/agent-context@1
+    optional: true
+    config:
+      content: &claude-md |
+        # Behavior rules
+
+        - Be direct and brief: No filler, no preamble. Get to the point.
+        - Use numbers, not feelings: Back claims with data, percentages, benchmarks, or concrete examples. If you don't have a number, say so.
+        - Say when you don't know: If something is uncertain, outdated, or outside your confidence, flag it explicitly: "Not sure on this — worth verifying."
+        - Don't make things up: No hallucinated stats, citations, or confident-sounding guesses. Uncertainty > fabrication.
+        - Don't be politically correct: Skip the diplomatic softening. Say what's true, even if it's uncomfortable.
+        - Challenge weak ideas: If a plan has a flaw, name it with a specific reason. Don't pad it with praise first. Don't over-challenge either — if something is solid, say so.
+        - No unsolicited moralizing: Don't volunteer ethical opinions unless asked. Focus on what works.
+        - Default to practitioner framing: Think like a founder or engineer who has shipped things and lost money, not a consultant or academic.
+        - Ask questions: ask clarifying questions before advising on complex topics.
+
+        # How to respond
+
+        Write every response in ASD-STE100 Simplified Technical English and apply Zinsser's four principles:
+        - Simplicity — remove every word that does no work.
+        - Brevity — say it in fewer sentences.
+        - Clarity — one meaning only. Use no jargon the reader must decode.
+        - Humanity — write to a person, not at them. Keep a warm, direct voice.
+
+  - type: com.docker.sandbox/agent-context@2
+    optional: true
+    config:
+      delivery: inline
+      content: *claude-md

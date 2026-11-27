@@ -86,7 +86,7 @@ sbx exec <sandbox> -- touch /home/agent/.claude/.git-guardrails-off
 two lists in the kit; every step is skipped when already present, and installs are best-effort, so a
 marketplace outage costs you a plugin, not the sandbox.
 
-It also ships `/home/agent/.claude/CLAUDE.md`, a project's own `CLAUDE.md` still applies on top of it.
+It also adds global guidance to `/home/agent/.claude/CLAUDE.md`, next to what the `claude` kit writes there; a project's own `CLAUDE.md` still applies on top of it.
 
 Project-specific skills belong in the project's own `.claude/skills/<name>/SKILL.md`, committed with
 its code: the workspace is bind-mounted, so the sandbox picks them up with nothing installed. Loose
