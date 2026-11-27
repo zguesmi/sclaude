@@ -38,19 +38,10 @@ capabilities:
 
             input=$(cat)
 
-            # --- sbx account (IS_SANDBOX/SANDBOX_VM_ID set by sbx itself) ---
-            # The sandbox is named claude-<dir>-<account>. Only the account is read out of it:
-            # <dir> is the workspace directory, which the line already carries further along.
+            # --- sbx badge (IS_SANDBOX set by sbx itself) ---
             in_sbx=""
-            sbx_account=""
             sbx_hue='38;5;173'
-            if [ "${IS_SANDBOX:-}" = "1" ]; then
-                in_sbx=1
-                case "${SANDBOX_VM_ID:-$(hostname)}" in
-                    *-personal) sbx_account="Personal" ;;
-                    *-work) sbx_account="Work" ;;
-                esac
-            fi
+            [ "${IS_SANDBOX:-}" = "1" ] && in_sbx=1
 
             # --- directory (path, shortened when long) ---
             # /home/x/some/dir -> ~/some/dir -> …/some/dir
@@ -133,12 +124,9 @@ capabilities:
             # --- assemble ---
             parts=()
 
-            # [SBX] Personal/Work
+            # [SBX]
             if [ -n "$in_sbx" ]; then
-                sbx_badge=$(printf '\033[%sm[SBX]\033[0m' "$sbx_hue")
-                [ -n "$sbx_account" ] &&
-                    sbx_badge+=$(printf ' \033[%sm%s\033[0m' "$sbx_hue" "$sbx_account")
-                parts+=("$sbx_badge")
+                parts+=("$(printf '\033[%sm[SBX]\033[0m' "$sbx_hue")")
             fi
 
             # model: Opus 5 (high)

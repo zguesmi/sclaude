@@ -3,6 +3,8 @@
 ## OAuth token rejected on sbx ≥ 0.43.0
 
 Status: open upstream, [docker/sbx-releases#601](https://github.com/docker/sbx-releases/issues/601).
+No longer affects `sclaude` (2026-11-27): it dropped the per-account custom secret for sbx's global
+`anthropic` secret, stored by `/login`, whose placeholders the proxy issues itself. Kept for history.
 Last working release: **0.42.1**.
 
 ### Symptom
