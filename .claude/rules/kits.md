@@ -4,7 +4,6 @@ paths:
   - "**/*-kit.dockerfile"
   - "claude-config-kit/**/*"
   - "git-guardrails-kit/**/*"
-  - "shell-prompt-kit/**/*"
   - "statusline-kit/**/*"
 ---
 

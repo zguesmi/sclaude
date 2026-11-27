@@ -7,7 +7,6 @@ on the next sandbox created _after_ it is pushed.
 
 | Kit                  | Adds                                                                     |
 | -------------------- | ------------------------------------------------------------------------ |
-| `shell-prompt-kit`   | powerline `PS1` (`SBX`, sandbox name, cwd)                               |
 | `statusline-kit`     | statusline: sandbox + account, cwd, branch, model, context %, rate limit |
 | `git-guardrails-kit` | `PreToolUse` hook blocking destructive git commands                      |
 | `claude-config-kit`  | settings (recap off, TUI, opus, concise), global rules, plugins          |
