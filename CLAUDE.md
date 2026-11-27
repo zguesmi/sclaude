@@ -1,2 +1,2 @@
-Host wrapper around `sbx`: one bash script, three kit specs. No build, no tests.
+Host wrapper around `sbx`.
 Validate by creating a sandbox.
