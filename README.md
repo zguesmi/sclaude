@@ -10,7 +10,7 @@ on the next sandbox created _after_ it is pushed.
 | `shell-prompt-kit`   | powerline `PS1` (`SBX`, sandbox name, cwd)                               |
 | `statusline-kit`     | statusline: sandbox + account, cwd, branch, model, context %, rate limit |
 | `git-guardrails-kit` | `PreToolUse` hook blocking destructive git commands                      |
-| `claude-config-kit`  | settings (recap off, TUI, opus, concise), global `CLAUDE.md`, plugins    |
+| `claude-config-kit`  | settings (recap off, TUI, opus, concise), global rules, plugins          |
 
 ## Install
 
@@ -86,7 +86,7 @@ sbx exec <sandbox> -- touch /home/agent/.claude/.git-guardrails-off
 two lists in the kit; every step is skipped when already present, and installs are best-effort, so a
 marketplace outage costs you a plugin, not the sandbox.
 
-It also adds global guidance to `/home/agent/.claude/CLAUDE.md`, next to what the `claude` kit writes there; a project's own `CLAUDE.md` still applies on top of it.
+It also writes global rules to `/home/agent/.claude/rules/behavior.md`, which Claude Code loads at startup; a project's own `CLAUDE.md` still applies on top of it.
 
 Project-specific skills belong in the project's own `.claude/skills/<name>/SKILL.md`, committed with
 its code: the workspace is bind-mounted, so the sandbox picks them up with nothing installed. Loose

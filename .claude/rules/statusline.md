@@ -5,7 +5,7 @@ paths:
 
 # Statusline
 
-What `statusline-kit/statusline.sh` renders, and why each segment is shaped that
+What `statusline-kit/statusline-kit.yaml` (the inline `files:` script) renders, and why each segment is shaped that
 way.
 
 The statusline reads only the account out of `claude-<dir>-<account>` and renders it as
