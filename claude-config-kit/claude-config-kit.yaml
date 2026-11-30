@@ -3,7 +3,7 @@ schemaVersion: "3"
 kind: mixin
 displayName: Claude settings and skill plugins
 description: |
-    Sets the sandbox's Claude Code settings and installs global plugins (caveman, mattpocock-skills)
+    Sets the sandbox's Claude Code settings and installs global plugins (caveman, mattpocock-skills, pstack's unslop skill)
         - Session recap: off
         - TUI: default
         - Default model: Opus
@@ -79,6 +79,33 @@ capabilities:
                     echo "✗ $id: install failed" >&2
                 fi
             done
+          user: "1000"
+        - description: |
+            Install pstack's unslop skill alone. The pstack plugin in cursor/plugins brings
+            59 skills, so a one-skill plugin is built in a local marketplace instead.
+            Best-effort, like the plugins above.
+          env: [HTTP_PROXY, HTTPS_PROXY, NO_PROXY]
+          command: |
+            set -e
+            export PATH="$HOME/.local/bin:$HOME/.claude/local:$PATH"
+            m=/home/agent/.local/share/sclaude-plugins
+            p=$m/unslop
+            url=https://raw.githubusercontent.com/cursor/plugins/main/pstack/skills/unslop/SKILL.md
+            mkdir -p "$m/.claude-plugin" "$p/.claude-plugin" "$p/skills/unslop"
+            printf '%s\n' '{"name":"sclaude","owner":{"name":"sclaude"},"plugins":[{"name":"unslop","source":"./unslop"}]}' \
+                > "$m/.claude-plugin/marketplace.json"
+            printf '%s\n' '{"name":"unslop","description":"pstack unslop skill, from cursor/plugins","license":"MIT"}' \
+                > "$p/.claude-plugin/plugin.json"
+            if ! curl -fsSL "$url" -o "$p/skills/unslop/SKILL.md"; then
+                echo "✗ unslop: download failed" >&2
+                exit 0
+            fi
+            if claude plugin marketplace add "$m" >/dev/null &&
+                claude plugin install unslop@sclaude --scope user >/dev/null; then
+                echo "✓ unslop@sclaude: installed"
+            else
+                echo "✗ unslop@sclaude: install failed" >&2
+            fi
           user: "1000"
       # A user-level rule, not agent-context: sbx v0.54.0 surfaces mixin agent-context@2 as a
       # link Claude reads only on demand (docker/sbx-releases#878), and these rules always apply.
