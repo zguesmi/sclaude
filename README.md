@@ -87,5 +87,5 @@ loads it at startup, and a project's own `CLAUDE.md` still applies on top of it.
 Project-specific skills belong in the project's own `.claude/skills/<name>/SKILL.md`, committed with
 its code: the workspace is bind-mounted, so the sandbox picks them up with nothing installed. Loose
 host skills in `~/.claude/skills` reach the sandbox through sbx's own store. `sbx skills import`
-copies them in, and the store is mounted read-write at `/home/agent/.claude/skills` in _every_
+copies them in, and the store is mounted read-only at `/home/agent/.claude/skills` in _every_
 sandbox.
