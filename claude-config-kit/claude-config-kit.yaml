@@ -3,7 +3,7 @@ schemaVersion: "3"
 kind: mixin
 displayName: Claude settings and skill plugins
 description: |
-    Sets the sandbox's Claude Code settings and installs global plugins (superpowers, caveman, mattpocock-skills)
+    Sets the sandbox's Claude Code settings and installs global plugins (caveman, mattpocock-skills)
         - Session recap: off
         - TUI: default
         - Default model: Opus
@@ -52,8 +52,7 @@ capabilities:
             export PATH="$HOME/.local/bin:$HOME/.claude/local:$PATH"
 
             MARKETPLACES="anthropics/claude-plugins-official juliusbrussee/caveman"
-            PLUGINS="superpowers@claude-plugins-official
-                     mattpocock-skills@claude-plugins-official
+            PLUGINS="mattpocock-skills@claude-plugins-official
                      caveman@caveman"
 
             known=$(claude plugin marketplace list --json 2>/dev/null || echo '[]')

@@ -66,7 +66,7 @@ sbx exec <sandbox> -- touch /home/agent/.claude/.git-guardrails-off
 ## Skills
 
 `claude-config-kit` registers both marketplaces (`anthropics/claude-plugins-official` and
-`juliusbrussee/caveman` — a fresh sandbox knows neither) and installs `superpowers`,
+`juliusbrussee/caveman` — a fresh sandbox knows neither) and installs
 `mattpocock-skills` and `caveman` with `claude plugin install` at creation. Add one by editing the
 two lists in the kit; every step is skipped when already present, and installs are best-effort, so a
 marketplace outage costs you a plugin, not the sandbox.
