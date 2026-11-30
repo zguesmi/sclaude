@@ -77,8 +77,8 @@ The kit also writes two global rules, which Claude Code loads at startup. A proj
 
 - `~/.claude/rules/behavior.md`: how Claude answers and writes.
 - `~/.claude/rules/unslop.md`: pstack's `unslop` skill from `cursor/plugins`, fetched at creation,
-  so its writing rules apply to every file and commit message Claude writes. Chat replies are
-  exempt, so caveman mode keeps them short. It costs about 600 tokens per request, cached.
+  so its writing rules apply to docs, code comments and commit messages. Chat replies and files
+  written for agents (`CLAUDE.md`, rule files, skills) are exempt, so they stay short. It costs about 600 tokens per request, cached.
 
 `humanizer` stays an on-demand skill for editing long text. At about 8k tokens it is too large to
 load in every session.

@@ -82,7 +82,7 @@ capabilities:
             done
           user: "1000"
         - description: |
-            Write pstack's unslop skill as a global rule, so it applies to every file and commit
+            Write pstack's unslop skill as a global rule, so it applies to every doc and commit
             message Claude writes, without a skill call. Fetched from cursor/plugins at create.
             Best-effort, like the plugins above.
           env: [HTTP_PROXY, HTTPS_PROXY, NO_PROXY]
@@ -99,8 +99,9 @@ capabilities:
             fi
             # Drop the skill frontmatter; say the rules cover all prose, not only text to edit.
             {
-                echo 'Apply the rules below to prose you write into files and commit messages: docs, comments, rule files.'
-                echo 'They do not apply to chat replies.'
+                echo 'Apply the rules below to prose written for people: docs, READMEs, code comments, commit messages.'
+                echo 'They do not apply to chat replies or to files written for agents, where tokens count: CLAUDE.md,'
+                echo 'AGENTS.md, rule files, skills, commands, subagent definitions and memory files.'
                 echo
                 awk 'NR == 1 && /^---$/ { fm = 1; next } fm && /^---$/ { fm = 0; next } !fm' "$tmp"
             } > "$tmp.rule"
