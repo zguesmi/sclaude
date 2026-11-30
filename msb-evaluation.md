@@ -7,14 +7,14 @@ Date: 2026-09-26. Based on msb docs and source only (`main` at 708a8ee, release 
 
 msb can carry the same setup, and it fixes the current blocker: sbx 0.43 and later strip the OAuth header
 on `api.anthropic.com` ([docker/sbx-releases#601](https://github.com/docker/sbx-releases/issues/601)), while msb documents placeholder substitution for any
-host you allow. The cost is real: no kits, no clipboard image paste, no ready-made `claude` image,
-and a beta tool.
+host you allow. In exchange you lose kits, clipboard image paste and a ready-made `claude` image,
+and msb is still beta.
 
 ## Mapping
 
 | sclaude today (sbx) | msb equivalent | Gap |
 |---|---|---|
-| `sbx secret set-custom --host api.anthropic.com --env CLAUDE_CODE_OAUTH_TOKEN` | `--secret 'CLAUDE_CODE_OAUTH_TOKEN@api.anthropic.com'`. The guest sees a `$MSB_…` placeholder; the host-side proxy substitutes the real token. | msb reads the token from the host env at every sandbox **start**, not only at creation. The keyring read moves to every cold start. |
+| `sbx secret set-custom --host api.anthropic.com --env CLAUDE_CODE_OAUTH_TOKEN` | `--secret 'CLAUDE_CODE_OAUTH_TOKEN@api.anthropic.com'`. The guest sees a `$MSB_…` placeholder; the host-side proxy substitutes the real token. | msb reads the token from the host env at every sandbox start, not only at creation. The keyring read moves to every cold start. |
 | Proxy injects the GitHub token for git | `--secret 'GH_TOKEN@github.com,api.github.com'` plus a git credential helper that sends the placeholder. Basic-auth substitution is on by default. | You write the credential helper. |
 | 4 kits (`spec.yaml` + `files/`) | No kit concept. Use a custom OCI image (Dockerfile), or `--copy`/`--copy-dir` patches plus `msb exec` setup steps after create. | Largest rewrite. The `jq` merges carry over; the kit rules in `.claude/rules/kits.md` become obsolete. |
 | `claude` agent image: user `agent`, uid 1000, `/etc/sandbox-persistent.sh` | msb's example uses `node:24-bookworm-slim` + `npm i -g @anthropic-ai/claude-code`. | You build and maintain the image: git, gh, jq, the user, the prompt file. |
@@ -47,7 +47,7 @@ invocation reaches the sandbox's proxy.
 
 - **Wrapper:** about the same ~180 lines, restructured. Every sbx call changes, create/attach logic
   grows, and the `set-custom` placeholder upsert goes away.
-- **Kits:** replaced by a Dockerfile plus the same install steps. Rough guess, not measured: 1 to 2 days
+- **Kits:** replaced by a Dockerfile plus the same install steps. My unmeasured guess is 1 to 2 days
   to parity, including a CI image build.
 - **Lost for good:** clipboard image paste, the network approval UX, Docker's maintained agent image.
 

@@ -13,7 +13,7 @@ created _after_ it is pushed.
 
 ## Install
 
-Needs `sbx` and `jq` on the host, plus `gh` for the last setting below, and git access to this repo.
+You need `sbx` and `jq` on the host, `gh` for the last setting below, and git access to this repo.
 sbx fetches the kits with the host's credentials, so a private repo works.
 
 ```shell
@@ -69,22 +69,24 @@ sbx exec <sandbox> -- touch /home/agent/.claude/.git-guardrails-off
 `claude-config-kit` registers three marketplaces, `anthropics/claude-plugins-official`,
 `juliusbrussee/caveman` and `blader/humanizer`, because a fresh sandbox knows none of them. It then
 installs `mattpocock-skills`, `caveman` and `humanizer` with `claude plugin install` at creation.
-`humanizer` is an on-demand skill for editing long text. At about 8k tokens it is too large to load
-in every session, so it stays a skill and `unslop` is the always-on rule. Add one by editing the
-two lists in the kit; every step is skipped when already present, and installs are best-effort, so a
-marketplace outage costs you a plugin, not the sandbox.
+To add a plugin, edit the two lists in the kit. The kit skips every step that is already done, and
+each install is best-effort: a marketplace outage skips that plugin and the sandbox is still created.
 
-It also writes pstack's `unslop` skill, from `cursor/plugins`, as a global rule,
-`~/.claude/rules/unslop.md`, so its writing rules apply to all text Claude writes, not only when
-the skill is called. It is fetched at creation and costs about 600 tokens per request, cached.
+The kit also writes two global rules, which Claude Code loads at startup. A project's own
+`CLAUDE.md` still applies on top of them.
+
+- `~/.claude/rules/behavior.md`: how Claude answers and writes.
+- `~/.claude/rules/unslop.md`: pstack's `unslop` skill from `cursor/plugins`, fetched at creation,
+  so its writing rules apply to all text Claude writes. It costs about 600 tokens per request,
+  cached.
+
+`humanizer` stays an on-demand skill for editing long text. At about 8k tokens it is too large to
+load in every session.
 
 `superpowers` is not installed. Its session-start text tells Claude to invoke a skill whenever there
 is "even a 1% chance" one applies, so Claude runs a skill check before every answer, simple
 questions included. To use it in one sandbox anyway, run `claude plugin install
 superpowers@claude-plugins-official` there.
-
-`claude-config-kit` also writes global rules to `/home/agent/.claude/rules/behavior.md`. Claude Code
-loads it at startup, and a project's own `CLAUDE.md` still applies on top of it.
 
 Project-specific skills belong in the project's own `.claude/skills/<name>/SKILL.md`, committed with
 its code: the workspace is bind-mounted, so the sandbox picks them up with nothing installed. Loose
