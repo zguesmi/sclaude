@@ -1,2 +1,2 @@
-- Make the kit name bg color change according to the coding agent (claude, codex, ...).
+- Make the kit name background color change according to the coding agent (claude, codex, ...).
 - Prevent `gh repo delete`

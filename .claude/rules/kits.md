@@ -27,8 +27,8 @@ Kit format, hook ordering, and the files several kits write to at once.
   into it declares `requires: ["claude"]`, which orders its hooks after the workload's.
 - `~/.claude/settings.json` is shared by three kits: `jq` to a temp file in the same dir, then `mv`.
   Never overwrite. Hook kits append to `.hooks.<Event>` after dropping their own script's entry.
-- Global rules go in `~/.claude/rules/*.md` as `lifecycle@1` `files:`. Not `agent-context`: sbx v0.54.0
-  surfaces mixin `@2` guidance as a link Claude reads on demand
+- Global rules go in `~/.claude/rules/*.md` as `lifecycle@1` `files:`. Not `agent-context`. sbx v0.54.0
+  shows mixin `@2` guidance as a link Claude reads on demand
   ([docker/sbx-releases#878](https://github.com/docker/sbx-releases/issues/878)), and rejects `delivery:`.
 - `/etc/sandbox-persistent.sh` is shared and sourced before every bash: append only. Never completion
-  scripts — `COMP_WORDS`/`COMPREPLY` break every shell.
+  scripts. `COMP_WORDS`/`COMPREPLY` break every shell.

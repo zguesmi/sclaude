@@ -5,7 +5,7 @@ Date: 2026-09-26. Based on msb docs and source only (`main` at 708a8ee, release 
 
 ## Verdict
 
-msb can carry the same setup, and it fixes the current blocker: sbx ≥ 0.43 strips the OAuth header
+msb can carry the same setup, and it fixes the current blocker: sbx 0.43 and later strip the OAuth header
 on `api.anthropic.com` ([docker/sbx-releases#601](https://github.com/docker/sbx-releases/issues/601)), while msb documents placeholder substitution for any
 host you allow. The cost is real: no kits, no clipboard image paste, no ready-made `claude` image,
 and a beta tool.
@@ -47,7 +47,7 @@ invocation reaches the sandbox's proxy.
 
 - **Wrapper:** about the same ~180 lines, restructured. Every sbx call changes, create/attach logic
   grows, and the `set-custom` placeholder upsert goes away.
-- **Kits:** replaced by a Dockerfile plus the same install steps. Rough guess, not measured: 1–2 days
+- **Kits:** replaced by a Dockerfile plus the same install steps. Rough guess, not measured: 1 to 2 days
   to parity, including a CI image build.
 - **Lost for good:** clipboard image paste, the network approval UX, Docker's maintained agent image.
 
