@@ -26,27 +26,10 @@ capabilities:
           - codeload.github.com
           - raw.githubusercontent.com
           - objects.githubusercontent.com
-          # nodejs-24 comes from the Docker Hardened Images apt repo.
-          - deb.debian.org
-          - dhi.io
 
   - type: com.docker.sandbox/lifecycle@1
     config:
       install:
-        - description: |
-            Install Node.js. caveman's hooks start with `command -v node || exit 0`, so without
-            node caveman never auto-activates or records stats. Best-effort, runs as root.
-          # apt reads the lowercase proxy vars.
-          env: [http_proxy, https_proxy, HTTP_PROXY, HTTPS_PROXY, NO_PROXY]
-          command: |
-            if command -v node >/dev/null; then
-                echo "✓ node: already installed"
-            elif apt-get update -qq >/dev/null &&
-                DEBIAN_FRONTEND=noninteractive apt-get install -y -qq nodejs-24 >/dev/null; then
-                echo "✓ node: nodejs-24 installed"
-            else
-                echo "✗ node: install failed, caveman hooks stay inactive" >&2
-            fi
         - description: Set config in ~/.claude/settings.json via a jq merge.
           command: |
             set -e
