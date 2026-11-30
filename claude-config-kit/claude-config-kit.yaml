@@ -52,6 +52,7 @@ capabilities:
             export PATH="$HOME/.local/bin:$HOME/.claude/local:$PATH"
 
             MARKETPLACES="anthropics/claude-plugins-official juliusbrussee/caveman"
+            # No superpowers: its session-start text makes Claude run a skill check before every answer.
             PLUGINS="mattpocock-skills@claude-plugins-official
                      caveman@caveman"
 

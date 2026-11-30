@@ -71,6 +71,11 @@ sbx exec <sandbox> -- touch /home/agent/.claude/.git-guardrails-off
 two lists in the kit; every step is skipped when already present, and installs are best-effort, so a
 marketplace outage costs you a plugin, not the sandbox.
 
+`superpowers` is not installed. Its session-start text tells Claude to invoke a skill whenever there
+is "even a 1% chance" one applies, so Claude runs a skill check before every answer, simple
+questions included. To use it in one sandbox anyway, run `claude plugin install
+superpowers@claude-plugins-official` there.
+
 It also writes global rules to `/home/agent/.claude/rules/behavior.md`, which Claude Code loads at startup; a project's own `CLAUDE.md` still applies on top of it.
 
 Project-specific skills belong in the project's own `.claude/skills/<name>/SKILL.md`, committed with
