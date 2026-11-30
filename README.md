@@ -80,6 +80,9 @@ The kit also writes two global rules, which Claude Code loads at startup. A proj
   so its writing rules apply to docs, code comments and commit messages. Chat replies and files
   written for agents (`CLAUDE.md`, rule files, skills) are exempt, so they stay short. It costs about 600 tokens per request, cached.
 
+The kit also installs Node.js (`nodejs-24`, about 100 MB). caveman's hooks need `node`, and with
+them caveman starts every session in caveman mode. Type `stop caveman` to leave it.
+
 `humanizer` stays an on-demand skill for editing long text. At about 8k tokens it is too large to
 load in every session.
 
