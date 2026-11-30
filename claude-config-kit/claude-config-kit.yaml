@@ -3,7 +3,7 @@ schemaVersion: "3"
 kind: mixin
 displayName: Claude settings and skill plugins
 description: |
-    Sets the sandbox's Claude Code settings and installs global plugins (caveman, mattpocock-skills)
+    Sets the sandbox's Claude Code settings and installs global plugins (caveman, mattpocock-skills, humanizer)
         - Session recap: off
         - TUI: default
         - Default model: Opus
@@ -51,10 +51,11 @@ capabilities:
             set -e
             export PATH="$HOME/.local/bin:$HOME/.claude/local:$PATH"
 
-            MARKETPLACES="anthropics/claude-plugins-official juliusbrussee/caveman"
+            MARKETPLACES="anthropics/claude-plugins-official juliusbrussee/caveman blader/humanizer"
             # No superpowers: its session-start text makes Claude run a skill check before every answer.
             PLUGINS="mattpocock-skills@claude-plugins-official
-                     caveman@caveman"
+                     caveman@caveman
+                     humanizer@humanizer"
 
             known=$(claude plugin marketplace list --json 2>/dev/null || echo '[]')
             for repo in $MARKETPLACES; do

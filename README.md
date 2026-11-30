@@ -66,9 +66,11 @@ sbx exec <sandbox> -- touch /home/agent/.claude/.git-guardrails-off
 
 ## Skills
 
-`claude-config-kit` registers two marketplaces, `anthropics/claude-plugins-official` and
-`juliusbrussee/caveman`, because a fresh sandbox knows neither. It then installs `mattpocock-skills`
-and `caveman` with `claude plugin install` at creation. Add one by editing the
+`claude-config-kit` registers three marketplaces, `anthropics/claude-plugins-official`,
+`juliusbrussee/caveman` and `blader/humanizer`, because a fresh sandbox knows none of them. It then
+installs `mattpocock-skills`, `caveman` and `humanizer` with `claude plugin install` at creation.
+`humanizer` is an on-demand skill for editing long text. At about 8k tokens it is too large to load
+in every session, so it stays a skill and `unslop` is the always-on rule. Add one by editing the
 two lists in the kit; every step is skipped when already present, and installs are best-effort, so a
 marketplace outage costs you a plugin, not the sandbox.
 
