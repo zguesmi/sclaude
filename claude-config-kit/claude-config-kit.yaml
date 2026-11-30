@@ -3,13 +3,13 @@ schemaVersion: "3"
 kind: mixin
 displayName: Claude settings and skill plugins
 description: |
-    Sets the sandbox's Claude Code settings and installs global plugins (caveman, mattpocock-skills, pstack's unslop skill)
+    Sets the sandbox's Claude Code settings and installs global plugins (caveman, mattpocock-skills)
         - Session recap: off
         - TUI: default
         - Default model: Opus
         - Output style: Concise
         - Co-authored-by trailer: off
-        - Global rules in ~/.claude/rules/behavior.md
+        - Global rules in ~/.claude/rules/behavior.md and unslop.md
 
 # The claude workload's install hook writes ~/.claude/settings.json from scratch; requiring
 # claude orders its hooks before this kit's merge.
@@ -81,31 +81,30 @@ capabilities:
             done
           user: "1000"
         - description: |
-            Install pstack's unslop skill alone. The pstack plugin in cursor/plugins brings
-            59 skills, so a one-skill plugin is built in a local marketplace instead.
+            Write pstack's unslop skill as a global rule, so it applies to all text Claude
+            writes, not only when the skill is called. Fetched from cursor/plugins at create.
             Best-effort, like the plugins above.
           env: [HTTP_PROXY, HTTPS_PROXY, NO_PROXY]
           command: |
             set -e
-            export PATH="$HOME/.local/bin:$HOME/.claude/local:$PATH"
-            m=/home/agent/.local/share/sclaude-plugins
-            p=$m/unslop
             url=https://raw.githubusercontent.com/cursor/plugins/main/pstack/skills/unslop/SKILL.md
-            mkdir -p "$m/.claude-plugin" "$p/.claude-plugin" "$p/skills/unslop"
-            printf '%s\n' '{"name":"sclaude","owner":{"name":"sclaude"},"plugins":[{"name":"unslop","source":"./unslop"}]}' \
-                > "$m/.claude-plugin/marketplace.json"
-            printf '%s\n' '{"name":"unslop","description":"pstack unslop skill, from cursor/plugins","license":"MIT"}' \
-                > "$p/.claude-plugin/plugin.json"
-            if ! curl -fsSL "$url" -o "$p/skills/unslop/SKILL.md"; then
+            f=/home/agent/.claude/rules/unslop.md
+            mkdir -p "$(dirname "$f")"
+            tmp=$(mktemp -p "$(dirname "$f")")
+            if ! curl -fsSL "$url" -o "$tmp"; then
+                rm -f "$tmp"
                 echo "✗ unslop: download failed" >&2
                 exit 0
             fi
-            if claude plugin marketplace add "$m" >/dev/null &&
-                claude plugin install unslop@sclaude --scope user >/dev/null; then
-                echo "✓ unslop@sclaude: installed"
-            else
-                echo "✗ unslop@sclaude: install failed" >&2
-            fi
+            # Drop the skill frontmatter; say the rules cover all prose, not only text to edit.
+            {
+                echo 'Apply the rules below to all prose you write: answers, docs, comments, commit messages.'
+                echo
+                awk 'NR == 1 && /^---$/ { fm = 1; next } fm && /^---$/ { fm = 0; next } !fm' "$tmp"
+            } > "$tmp.rule"
+            mv "$tmp.rule" "$f"
+            rm -f "$tmp"
+            echo "✓ unslop: rule written to $f"
           user: "1000"
       # A user-level rule, not agent-context: sbx v0.54.0 surfaces mixin agent-context@2 as a
       # link Claude reads only on demand (docker/sbx-releases#878), and these rules always apply.

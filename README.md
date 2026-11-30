@@ -71,9 +71,9 @@ sbx exec <sandbox> -- touch /home/agent/.claude/.git-guardrails-off
 two lists in the kit; every step is skipped when already present, and installs are best-effort, so a
 marketplace outage costs you a plugin, not the sandbox.
 
-It also installs pstack's `unslop` skill alone, as `unslop@sclaude`. The `pstack` plugin in
-`cursor/plugins` brings 59 skills, so the kit builds a one-skill plugin in a local marketplace
-(`~/.local/share/sclaude-plugins`) from the upstream `SKILL.md`. Type `/unslop` to run it.
+It also writes pstack's `unslop` skill (from `cursor/plugins`) as a global rule,
+`~/.claude/rules/unslop.md`, so its writing rules apply to all text Claude writes, not only when
+the skill is called. It is fetched at creation and costs about 600 tokens per request, cached.
 
 `superpowers` is not installed. Its session-start text tells Claude to invoke a skill whenever there
 is "even a 1% chance" one applies, so Claude runs a skill check before every answer, simple
