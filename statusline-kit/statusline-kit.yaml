@@ -92,32 +92,27 @@ capabilities:
             cost=$(echo "$input" | jq -r '.cost.total_cost_usd // empty')
 
             # --- caveman badge ---
+            # Mirrors caveman 4.x's caveman-statusline.sh: this session's mode file first, then the
+            # machine-wide flag. Symlinks refused, contents capped and whitelisted against escapes.
             caveman() {
-                local FLAG="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.caveman-active"
-                [ -L "$FLAG" ] && return
-                [ ! -f "$FLAG" ] && return
-                local MODE
-                MODE=$(head -c 64 "$FLAG" 2>/dev/null | tr -d '\n\r' | tr '[:upper:]' '[:lower:]')
-                MODE=$(printf '%s' "$MODE" | tr -cd 'a-z0-9-')
-                case "$MODE" in
-                    off|lite|full|ultra|wenyan-lite|wenyan|wenyan-full|wenyan-ultra|commit|review|compress) ;;
+                local cfg="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+                local sid flag mode badge
+                sid=$(echo "$input" | jq -r '.session_id // empty')
+                case "$sid" in ''|*[!A-Za-z0-9_-]*) sid="" ;; esac
+                [ "${#sid}" -gt 128 ] && sid=""
+                flag="$cfg/.caveman-active"
+                [ -n "$sid" ] && [ -f "$cfg/.caveman-sessions/$sid.mode" ] && flag="$cfg/.caveman-sessions/$sid.mode"
+                [ -L "$flag" ] && return
+                [ -f "$flag" ] || return
+                mode=$(head -c 64 "$flag" 2>/dev/null | tr -d '\n\r' | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9-')
+                case "$mode" in
+                    caveman|lite|full) badge="CAVEMAN" ;;
+                    ultracave|ultra) badge="ULTRACAVE" ;;
+                    megacave|wenyan|wenyan-lite|wenyan-full|wenyan-ultra) badge="MEGACAVE" ;;
+                    commit|review|compress) badge="CAVEMAN:$(printf '%s' "$mode" | tr '[:lower:]' '[:upper:]')" ;;
                     *) return ;;
                 esac
-                if [ -z "$MODE" ] || [ "$MODE" = "full" ]; then
-                    printf '\033[38;5;172m[CAVEMAN]\033[0m'
-                else
-                    local SUFFIX
-                    SUFFIX=$(printf '%s' "$MODE" | tr '[:lower:]' '[:upper:]')
-                    printf '\033[38;5;172m[CAVEMAN:%s]\033[0m' "$SUFFIX"
-                fi
-                if [ "${CAVEMAN_STATUSLINE_SAVINGS:-1}" != "0" ]; then
-                    local SAVINGS_FILE="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.caveman-statusline-suffix"
-                    if [ -f "$SAVINGS_FILE" ] && [ ! -L "$SAVINGS_FILE" ]; then
-                    local SAVINGS
-                    SAVINGS=$(head -c 64 "$SAVINGS_FILE" 2>/dev/null | tr -d '\000-\037')
-                    [ -n "$SAVINGS" ] && printf ' \033[38;5;172m%s\033[0m' "$SAVINGS"
-                    fi
-                fi
+                printf '\033[38;5;172m[%s]\033[0m' "$badge"
             }
             caveman_badge=$(caveman)
 
