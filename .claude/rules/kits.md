@@ -1,7 +1,6 @@
 ---
 paths:
   - "**/*-kit.yaml"
-  - "**/*-kit.dockerfile"
   - "claude-config-kit/**/*"
   - "git-guardrails-kit/**/*"
   - "statusline-kit/**/*"

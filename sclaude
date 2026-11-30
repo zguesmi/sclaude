@@ -23,9 +23,6 @@ KITS=(
 [ -t 2 ] && CYAN=$'\033[36m' || CYAN=
 [ -t 2 ] && OFF=$'\033[0m' || OFF=
 
-# Every line after the first — wrapped errors — sits one indent in.
-INDENT='    '
-
 log() {
     printf "$CORAL[sclaude]$OFF $1 $2 $OFF $GREY%b$OFF\n" "$3" >&2
 }
